@@ -80,7 +80,12 @@ class ServiceCli:
         @click.option(
             "--apply",
             is_flag=True,
-            help="Do a configure apply after services are stopped",
+            help="Apply configuration after services stop. Requires --message.",
+        )
+        @click.option(
+            "--message",
+            "-m",
+            help="Describe the configuration changes made with --apply.",
         )
         @click.argument(
             "service_names",
@@ -91,7 +96,11 @@ class ServiceCli:
         )
         @click.pass_context
         def restart(
-            ctx: Context, force: bool, apply: bool, service_names: tuple[str, ...]
+            ctx: Context,
+            force: bool,
+            apply: bool,
+            message: str | None,
+            service_names: tuple[str, ...],
         ):
             """Restarts service(s)
 
@@ -99,9 +108,16 @@ class ServiceCli:
                 ctx: Click Context for current CLI.
                 force: If True, pass force to all subcommands. Defaults to False.
                 apply: If True, configure apply after service(s) are stopped. Defaults to False.
+                message: Description of the changes to apply.
                 service_names: The name of the service(s) to restart. If not provided, will restart all
                     services.
             """
+            # Reject invalid options before stopping any services.
+            if apply and not (message and message.strip()):
+                ctx.fail("--apply requires a non-blank --message (-m).")
+            if not apply and message is not None:
+                ctx.fail("--message requires --apply.")
+
             cli_context: CliContext = ctx.obj
             configure_cli = cli_context.commands["configure"]
             # At completion, the invoked commands try to exit the script, so we have to catch
@@ -115,7 +131,7 @@ class ServiceCli:
                 try:
                     ctx.invoke(
                         configure_cli.commands["apply"],
-                        message="[autocommit] due to `configure apply` triggered by `service restart --apply`",
+                        message=message,
                         force=force,
                     )
                 except SystemExit:

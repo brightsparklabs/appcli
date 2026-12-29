@@ -115,7 +115,7 @@ class ConfigureCli:
             "--message",
             "-m",
             help="Message describing the changes being applied.",
-            default="[autocommit] due to `configure apply`",
+            required=True,
             type=click.STRING,
         )
         @click.option(
@@ -125,6 +125,9 @@ class ConfigureCli:
         )
         @click.pass_context
         def apply(ctx, message, force):
+            if not message.strip():
+                ctx.fail("--message must not be blank.")
+
             print_header("CONFIGURE APPLY")
 
             cli_context: CliContext = ctx.obj

@@ -16,6 +16,10 @@ The changelog is applicable from version `1.0.0` onwards.
 
 - RAD-268: Added preset folder to quickstart.md instructions.
 
+### Changed
+
+- `configure apply` and `service restart --apply` now require a non-blank `--message` (`-m`).
+
 ---
 
 ## [3.5.0] - 2026-02-19

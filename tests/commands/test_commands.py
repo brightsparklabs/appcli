@@ -209,9 +209,59 @@ class Test_ServiceCommands:
         assert "Service [INVALID_SERVICE_1] does not exist" in result.output
         assert result.exit_code == 1
 
+    @pytest.mark.parametrize("args", [[], ["--message", ""], ["-m", "  "]])
+    def test_apply_requires_message(self, test_env, args):
+        result = test_env.runner.invoke(
+            test_env.cli_context.commands["configure"],
+            ["apply", *args],
+            obj=test_env.cli_context,
+        )
+
+        assert result.exit_code == 2
+        assert "--message" in result.output
+        assert "CONFIGURE APPLY" not in result.output
+
+    @pytest.mark.parametrize("args", [[], ["--message", ""], ["--force", "-m", "  "]])
+    def test_restart_apply_requires_message_before_shutdown(self, test_env, args):
+        result = test_env.invoke_service_command(["restart", "--apply", *args])
+
+        assert result.exit_code == 2
+        assert "--message" in result.output
+        assert "SHUTDOWN" not in result.output
+
+    def test_restart_without_apply_rejects_message(self, test_env):
+        result = test_env.invoke_service_command(["restart", "-m", "Update workers"])
+
+        assert result.exit_code == 2
+        assert "--apply" in result.output
+        assert "SHUTDOWN" not in result.output
+
+    @pytest.mark.parametrize("restart", [False, True])
+    def test_apply_passes_message(self, test_env, monkeypatch, restart):
+        messages = []
+        monkeypatch.setattr(
+            ConfigurationManager,
+            "apply_configuration_changes",
+            lambda self, message: messages.append(message),
+        )
+        if restart:
+            result = test_env.invoke_service_command(
+                ["restart", "--apply", "-m", "Increase worker count"]
+            )
+        else:
+            result = test_env.runner.invoke(
+                test_env.cli_context.commands["configure"],
+                ["apply", "--message", "Increase worker count"],
+                obj=test_env.cli_context,
+            )
+
+        assert result.exit_code == 0
+        assert messages == ["Increase worker count"]
+
     def test_service_restart_apply_flag_no_inputs(self, test_env):
-        result = test_env.invoke_service_command(["restart", "--apply"])
-        print(result.output)
+        result = test_env.invoke_service_command(
+            ["restart", "--apply", "-m", "Update ports"]
+        )
 
         assert "force is [False]" in result.output
         assert "Finished applying configuration" in result.output
@@ -221,7 +271,14 @@ class Test_ServiceCommands:
 
     def test_service_restart_apply_flag_multiple_inputs(self, test_env):
         result = test_env.invoke_service_command(
-            ["restart", "--apply", "service_1", "service_2"],
+            [
+                "restart",
+                "--apply",
+                "--message",
+                "Update ports",
+                "service_1",
+                "service_2",
+            ],
         )
 
         assert "force is [False]" in result.output
@@ -235,6 +292,8 @@ class Test_ServiceCommands:
             [
                 "restart",
                 "--apply",
+                "-m",
+                "Update ports",
                 "INVALID_SERVICE_1",
                 "service_1",
                 "service_2",
@@ -248,7 +307,7 @@ class Test_ServiceCommands:
 
     def test_service_restart_force_apply_flag_no_inputs(self, test_env):
         result = test_env.invoke_service_command(
-            ["restart", "--force", "--apply"],
+            ["restart", "--force", "--apply", "-m", "Update ports"],
         )
 
         assert "force is [True]" in result.output
@@ -259,7 +318,15 @@ class Test_ServiceCommands:
 
     def test_service_restart_force_apply_flag_multiple_inputs(self, test_env):
         result = test_env.invoke_service_command(
-            ["restart", "--force", "--apply", "service_1", "service_2"],
+            [
+                "restart",
+                "--force",
+                "--apply",
+                "-m",
+                "Update ports",
+                "service_1",
+                "service_2",
+            ],
         )
 
         assert "force is [False]" in result.output
@@ -274,6 +341,8 @@ class Test_ServiceCommands:
                 "restart",
                 "--force",
                 "--apply",
+                "-m",
+                "Update ports",
                 "INVALID_SERVICE_1",
                 "service_1",
                 "service_2",
