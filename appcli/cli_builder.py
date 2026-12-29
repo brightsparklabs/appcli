@@ -340,7 +340,11 @@ def create_cli(configuration: Configuration, desired_environment: Dict[str, str]
 
                     try:
                         logger.info("Auto running `configure apply`")
-                        ctx.invoke(configure_cli.commands["apply"], force=True)
+                        ctx.invoke(
+                            configure_cli.commands["apply"],
+                            message="Automatically apply configuration in dev mode",
+                            force=True,
+                        )
                     except SystemExit:
                         # At completion, the invoked command tries to exit the script, so we have to catch
                         # the SystemExit.

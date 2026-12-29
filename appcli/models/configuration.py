@@ -285,7 +285,7 @@ class Configuration(BaseModel):
     commands on the application. Equivalent to:
         docker run --rm brightsparklabs/myapp:<version> install | sudo bash
         /opt/brightsparklabs/myapp/production/myapp configure init
-        /opt/brightsparklabs/myapp/production/myapp configure apply
+        /opt/brightsparklabs/myapp/production/myapp configure apply -m "Apply initial configuration"
     """
 
     @property

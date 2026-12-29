@@ -183,7 +183,7 @@ configuration = Configuration(
 docker run --rm brightsparklabs/myapp:latest install | sudo bash --auto-configure=false
 # Manually apply the connfigurations.
 /opt/brightsparklabs/myapp/production/myapp configure init
-/opt/brightsparklabs/myapp/production/myapp configure apply
+/opt/brightsparklabs/myapp/production/myapp configure apply -m "Apply initial configuration"
 ```
 
 ### Running the service

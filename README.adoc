@@ -1114,7 +1114,8 @@ Configures the application.
 Usage: `./myapp configure [OPTIONS] COMMAND [ARGS]`
 
 Commands::
-apply::: Applies the settings from the configuration.
+apply::: Applies the settings from the configuration. Describe the changes with `--message` (`-m`),
+for example `./myapp configure apply -m "Increase worker count"`.
 diff::: Get the differences between current and default configuration settings.
 get::: Reads a setting from the configuration.
 get-secure::: Reads a setting from the configuration, decrypting if it is encrypted. This will
@@ -1208,8 +1209,9 @@ specified service(s) only.
 start::: Starts the system. If one or more service names are provided, starts the specified
 service(s) only.
 restart::: Restarts service(s) (`shutdown` followed by `start`). Optionally run a `configure apply`
-during the restart with the `--apply` flag. If one or more service names are provided, restarts the
-specified service(s) only.
+during the restart with `--apply`. This requires a message, for example
+`./myapp service restart --apply -m "Increase worker count"`. If one or more service names are
+provided, restarts the specified service(s) only.
 status::: Lists all containers for the appcli project, with current status and exposed ports. If one
 or more service names are provided, lists the status and exposed ports of the specified service(s)
 only.
